@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAK4451 Ödev 5 — Senaryo B: Obje Sayma</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --nok: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .container {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .field { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="file"],
+    input[type="number"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .row-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #06202a;
+      margin-top: 6px;
+    }
+
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .status-ok {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .status-nok {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--nok);
+      color: #fca5a5;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .metric-box .val { font-size: 1.25rem; font-weight: 700; }
+    .metric-box .lbl { font-size: 0.75rem; color: var(--muted); }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .canvas-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .canvas-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #000;
+      border-radius: 8px;
+    }
+
+    .api-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      margin-top: 10px;
+      min-height: 54px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MAK4451 · Ödev 5 — Senaryo B: Obje Sayma</h1>
+    <p>Gri Tonlama + Yumuşatma → Eşikleme + Morfolojik Açma → Bağlantılı Bileşen Analizi (JS) ve Gemini API</p>
+  </header>
+
+  <main class="container">
+    <div>
+      <div class="card">
+        <h2>1. Girdi ve Karşılaştırma</h2>
+        <div class="field">
+          <label for="imageInput">Fotoğraf Yükle</label>
+          <input type="file" id="imageInput" accept="image/*" />
+        </div>
+        <div class="field">
+          <label for="expectedCount">Beklenen Adet</label>
+          <input type="number" id="expectedCount" min="0" value="15" />
+        </div>
+        <div class="field">
+          <label for="toleranceCount">Kabul Edilebilir Fark (Tolerans)</label>
+          <input type="number" id="toleranceCount" min="0" value="0" />
+          <div class="hint">Fark = |Sayılan - Beklenen|. Fark ≤ Tolerans ise OK.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Görüntü İşleme Parametreleri</h2>
+        <div class="field">
+          <label for="polaritySelect">Nesne / Zemin Kontrastı</label>
+          <select id="polaritySelect">
+            <option value="dark_on_light">Açık zeminde koyu nesneler</option>
+            <option value="light_on_dark">Koyu zeminde açık nesneler</option>
+          </select>
+        </div>
+
+        <label class="checkbox-line">
+          <input type="checkbox" id="autoOtsu" checked />
+          Otsu otomatik eşik değeri kullan
+        </label>
+
+        <div class="field">
+          <div class="row-inline">
+            <label for="thresholdSlider" style="margin:0;">Eşik Değeri (0–255)</label>
+            <span id="thresholdVal">128</span>
+          </div>
+          <input type="range" id="thresholdSlider" min="0" max="255" value="128" />
+        </div>
+
+        <div class="field">
+          <div class="row-inline">
+            <label for="minAreaSlider" style="margin:0;">Minimum Alan (Piksel)</label>
+            <span id="minAreaVal">250</span>
+          </div>
+          <input type="range" id="minAreaSlider" min="20" max="3000" step="10" value="250" />
+          <div class="hint">Zemin gürültülerini elemek için minimum piksel alanı.</div>
+        </div>
+
+        <div class="field">
+          <div class="row-inline">
+            <label for="borderMarginSlider" style="margin:0;">Kenar Dışlama Payı (Piksel)</label>
+            <span id="borderMarginVal">10</span>
+          </div>
+          <input type="range" id="borderMarginSlider" min="0" max="60" step="2" value="10" />
+        </div>
+
+        <label class="checkbox-line">
+          <input type="checkbox" id="morphOpen" checked />
+          Morfolojik açma (ince gürültü çizgilerini temizle)
+        </label>
+
+        <button id="reprocessBtn" class="secondary" type="button">Yeniden İşle</button>
+      </div>
+
+      <div class="card">
+        <h2>3. Sonuç Paneli (JS Analiz)</h2>
+        <div id="statusBanner" class="status-banner">FOTOĞRAF BEKLENİYOR</div>
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="val" id="detectedCount">-</div>
+            <div class="lbl">Sayılan</div>
+          </div>
+          <div class="metric-box">
+            <div class="val" id="diffCount">-</div>
+            <div class="lbl">Fark (S - B)</div>
+          </div>
+          <div class="metric-box">
+            <div class="val" id="usedThresh">-</div>
+            <div class="lbl">Eşik</div>
+          </div>
+        </div>
+        <div class="hint" id="summaryNote">Bir fotoğraf yükleyerek analizi başlatın.</div>
+      </div>
+
+      <div class="card">
+        <h2>4. Gemini API (İkinci Görüş)</h2>
+        <div class="field">
+          <label for="apiKeyInput">Gemini API Anahtarı (Çalışma Anında Girilir)</label>
+          <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+          <div class="hint">Anahtar koda gömülmez ve sayfa yenilenince saklanmaz.</div>
+        </div>
+        <div class="field">
+          <label for="modelSelect">Model</label>
+          <select id="modelSelect">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+          </select>
+        </div>
+        <button id="geminiBtn" type="button">Gemini ile Say ve Karşılaştır</button>
+        <div id="geminiOutput" class="api-box">Henüz API çağrısı yapılmadı.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="canvas-grid">
+        <div class="canvas-box">
+          <h3>Orijinal Fotoğraf</h3>
+          <canvas id="origCanvas"></canvas>
+        </div>
+        <div class="canvas-box">
+          <h3>1. Gri Tonlama (Yumuşatılmış)</h3>
+          <canvas id="grayCanvas"></canvas>
+        </div>
+        <div class="canvas-box">
+          <h3>2. İkili Maske (Eşikleme + Temizlik)</h3>
+          <canvas id="binCanvas"></canvas>
+        </div>
+        <div class="canvas-box">
+          <h3>3. Bağlantılı Bileşenler (Sayım)</h3>
+          <canvas id="outCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const MAX_PROCESS_DIM = 800;
+
+    const imageInput = document.getElementById("imageInput");
+    const expectedCountInput = document.getElementById("expectedCount");
+    const toleranceCountInput = document.getElementById("toleranceCount");
+    const polaritySelect = document.getElementById("polaritySelect");
+    const autoOtsuCheckbox = document.getElementById("autoOtsu");
+    const thresholdSlider = document.getElementById("thresholdSlider");
+    const thresholdVal = document.getElementById("thresholdVal");
+    const minAreaSlider = document.getElementById("minAreaSlider");
+    const minAreaVal = document.getElementById("minAreaVal");
+    const borderMarginSlider = document.getElementById("borderMarginSlider");
+    const borderMarginVal = document.getElementById("borderMarginVal");
+    const morphOpenCheckbox = document.getElementById("morphOpen");
+    const reprocessBtn = document.getElementById("reprocessBtn");
+
+    const statusBanner = document.getElementById("statusBanner");
+    const detectedCountEl = document.getElementById("detectedCount");
+    const diffCountEl = document.getElementById("diffCount");
+    const usedThreshEl = document.getElementById("usedThresh");
+    const summaryNoteEl = document.getElementById("summaryNote");
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelSelect = document.getElementById("modelSelect");
+    const geminiBtn = document.getElementById("geminiBtn");
+    const geminiOutput = document.getElementById("geminiOutput");
+
+    const origCanvas = document.getElementById("origCanvas");
+    const grayCanvas = document.getElementById("grayCanvas");
+    const binCanvas = document.getElementById("binCanvas");
+    const outCanvas = document.getElementById("outCanvas");
+
+    let loadedImage = null;
+    let lastJsCount = null;
+
+    function boxBlur3x3(src, width, height) {
+      const dst = new Uint8Array(width * height);
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          let sum = 0;
+          let count = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= height) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= width) continue;
+              sum += src[ny * width + nx];
+              count++;
+            }
+          }
+          dst[y * width + x] = Math.round(sum / count);
+        }
+      }
+      return dst;
+    }
+
+    function erode3x3(src, width, height) {
+      const dst = new Uint8Array(width * height);
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          let allOne = 1;
+          for (let dy = -1; dy <= 1 && allOne; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!src[(y + dy) * width + (x + dx)]) {
+                allOne = 0;
+                break;
+              }
+            }
+          }
+          dst[y * width + x] = allOne;
+        }
+      }
+      return dst;
+    }
+
+    function dilate3x3(src, width, height) {
+      const dst = new Uint8Array(width * height);
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          let anyOne = 0;
+          for (let dy = -1; dy <= 1 && !anyOne; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (src[(y + dy) * width + (x + dx)]) {
+                anyOne = 1;
+                break;
+              }
+            }
+          }
+          dst[y * width + x] = anyOne;
+        }
+      }
+      return dst;
+    }
+
+    function computeOtsuThreshold(gray) {
+      const hist = new Array(256).fill(0);
+      for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+
+      const total = gray.length;
+      let sumAll = 0;
+      for (let t = 0; t < 256; t++) sumAll += t * hist[t];
+
+      let sumBg = 0;
+      let weightBg = 0;
+      let maxVariance = -1;
+      let bestThresh = 128;
+
+      for (let t = 0; t < 256; t++) {
+        weightBg += hist[t];
+        if (weightBg === 0) continue;
+        const weightFg = total - weightBg;
+        if (weightFg === 0) break;
+
+        sumBg += t * hist[t];
+        const meanBg = sumBg / weightBg;
+        const meanFg = (sumAll - sumBg) / weightFg;
+        const betweenVar = weightBg * weightFg * Math.pow(meanBg - meanFg, 2);
+
+        if (betweenVar > maxVariance) {
+          maxVariance = betweenVar;
+          bestThresh = t;
+        }
+      }
+      return bestThresh;
+    }
+
+    function connectedComponents8(binary, width, height, minArea) {
+      const visited = new Uint8Array(width * height);
+      const objects = [];
+      const dirs = [
+        [-1, -1], [0, -1], [1, -1],
+        [-1,  0],          [1,  0],
+        [-1,  1], [0,  1], [1,  1]
+      ];
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const startIdx = y * width + x;
+          if (!binary[startIdx] || visited[startIdx]) continue;
+
+          visited[startIdx] = 1;
+          const queue = [startIdx];
+          let head = 0;
+
+          let area = 0;
+          let sumX = 0;
+          let sumY = 0;
+          let minX = x, maxX = x, minY = y, maxY = y;
+
+          while (head < queue.length) {
+            const curr = queue[head++];
+            const cx = curr % width;
+            const cy = Math.floor(curr / width);
+
+            area++;
+            sumX += cx;
+            sumY += cy;
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            for (let d = 0; d < dirs.length; d++) {
+              const nx = cx + dirs[d][0];
+              const ny = cy + dirs[d][1];
+              if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+                const nIdx = ny * width + nx;
+                if (binary[nIdx] && !visited[nIdx]) {
+                  visited[nIdx] = 1;
+                  queue.push(nIdx);
+                }
+              }
+            }
+          }
+
+          if (area >= minArea) {
+            objects.push({
+              area,
+              cx: sumX / area,
+              cy: sumY / area,
+              minX,
+              minY,
+              maxX,
+              maxY
+            });
+          }
+        }
+      }
+      return objects;
+    }
+
+    function updateDecisionPanel(count) {
+      lastJsCount = count;
+      const expected = parseInt(expectedCountInput.value, 10);
+      const tol = Math.max(0, parseInt(toleranceCountInput.value, 10) || 0);
+
+      detectedCountEl.textContent = count;
+
+      if (Number.isNaN(expected)) {
+        diffCountEl.textContent = "-";
+        statusBanner.textContent = "BEKLENEN ADET GİRİN";
+        statusBanner.className = "status-banner";
+        return;
+      }
+
+      const signedDiff = count - expected;
+      const absDiff = Math.abs(signedDiff);
+      const isOk = absDiff <= tol;
+
+      diffCountEl.textContent = signedDiff > 0 ? `+${signedDiff}` : `${signedDiff}`;
+
+      if (isOk) {
+        statusBanner.textContent = "OK";
+        statusBanner.className = "status-banner status-ok";
+        summaryNoteEl.textContent = `Sayılan (${count}) ve beklenen (${expected}) arasındaki fark (${absDiff}) tolerans (${tol}) içinde.`;
+      } else {
+        statusBanner.textContent = "NOK";
+        statusBanner.className = "status-banner status-nok";
+        summaryNoteEl.textContent = `Sayılan (${count}) ile beklenen (${expected}) arasında ${absDiff} adet fark bulundu (tolerans: ${tol}).`;
+      }
+    }
+
+    function processImage() {
+      if (!loadedImage) return;
+
+      const scale = Math.min(1, MAX_PROCESS_DIM / Math.max(loadedImage.width, loadedImage.height));
+      const width = Math.max(1, Math.round(loadedImage.width * scale));
+      const height = Math.max(1, Math.round(loadedImage.height * scale));
+
+      [origCanvas, grayCanvas, binCanvas, outCanvas].forEach((c) => {
+        c.width = width;
+        c.height = height;
+      });
+
+      const origCtx = origCanvas.getContext("2d");
+      origCtx.drawImage(loadedImage, 0, 0, width, height);
+      const rgba = origCtx.getImageData(0, 0, width, height).data;
+
+      // 1. Gri Tonlama + 3x3 Yumuşatma
+      const rawGray = new Uint8Array(width * height);
+      for (let i = 0, p = 0; i < rgba.length; i += 4, p++) {
+        rawGray[p] = Math.round(0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2]);
+      }
+      const gray = boxBlur3x3(rawGray, width, height);
+
+      const grayCtx = grayCanvas.getContext("2d");
+      const grayImg = grayCtx.createImageData(width, height);
+      for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+        grayImg.data[i] = gray[p];
+        grayImg.data[i + 1] = gray[p];
+        grayImg.data[i + 2] = gray[p];
+        grayImg.data[i + 3] = 255;
+      }
+      grayCtx.putImageData(grayImg, 0, 0);
+
+      // 2. Eşikleme + Kenar Maskeleme + Morfolojik Açma
+      let thresh = parseInt(thresholdSlider.value, 10);
+      if (autoOtsuCheckbox.checked) {
+        thresh = computeOtsuThreshold(gray);
+        thresholdSlider.value = thresh;
+        thresholdVal.textContent = thresh;
+      }
+      usedThreshEl.textContent = thresh;
+
+      const darkOnLight = polaritySelect.value === "dark_on_light";
+      const margin = parseInt(borderMarginSlider.value, 10);
+      let binary = new Uint8Array(width * height);
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const p = y * width + x;
+          if (x < margin || x >= width - margin || y < margin || y >= height - margin) {
+            binary[p] = 0;
+            continue;
+          }
+          binary[p] = (darkOnLight ? gray[p] < thresh : gray[p] > thresh) ? 1 : 0;
+        }
+      }
+
+      if (morphOpenCheckbox.checked) {
+        binary = dilate3x3(erode3x3(binary, width, height), width, height);
+      }
+
+      const binCtx = binCanvas.getContext("2d");
+      const binImg = binCtx.createImageData(width, height);
+      for (let p = 0, i = 0; p < binary.length; p++, i += 4) {
+        const v = binary[p] ? 255 : 0;
+        binImg.data[i] = v;
+        binImg.data[i + 1] = v;
+        binImg.data[i + 2] = v;
+        binImg.data[i + 3] = 255;
+      }
+      binCtx.putImageData(binImg, 0, 0);
+
+      // 3. Bağlantılı Bileşen Analizi
+      const minArea = parseInt(minAreaSlider.value, 10);
+      const objects = connectedComponents8(binary, width, height, minArea);
+
+      const outCtx = outCanvas.getContext("2d");
+      outCtx.drawImage(origCanvas, 0, 0);
+      outCtx.lineWidth = 2;
+      outCtx.font = "bold 13px sans-serif";
+
+      objects.forEach((obj, idx) => {
+        const boxW = obj.maxX - obj.minX;
+        const boxH = obj.maxY - obj.minY;
+
+        outCtx.strokeStyle = "#22c55e";
+        outCtx.strokeRect(obj.minX, obj.minY, boxW, boxH);
+
+        outCtx.fillStyle = "#ef4444";
+        outCtx.beginPath();
+        outCtx.arc(obj.cx, obj.cy, 3, 0, Math.PI * 2);
+        outCtx.fill();
+
+        const label = String(idx + 1);
+        outCtx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        outCtx.fillRect(obj.minX, Math.max(0, obj.minY - 16), 22, 16);
+        outCtx.fillStyle = "#38bdf8";
+        outCtx.fillText(label, obj.minX + 3, Math.max(12, obj.minY - 3));
+      });
+
+      updateDecisionPanel(objects.length);
+    }
+
+    async function askGemini() {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        geminiOutput.textContent = "Lütfen önce çalışma anında kullanmak için Gemini API anahtarını girin.";
+        return;
+      }
+      if (!loadedImage) {
+        geminiOutput.textContent = "Lütfen önce bir fotoğraf yükleyin.";
+        return;
+      }
+
+      geminiBtn.disabled = true;
+      geminiOutput.textContent = "Gemini API yanıtı bekleniyor...";
+
+      try {
+        const dataUrl = origCanvas.toDataURL("image/jpeg", 0.85);
+        const base64Data = dataUrl.split(",")[1];
+        const model = modelSelect.value;
+        const expected = parseInt(expectedCountInput.value, 10);
+
+        const promptText = [
+          "Bu görüntüdeki ayrı küçük nesneleri dikkatle say.",
+          Number.isNaN(expected) ? "" : `Beklenen adet bilgisi: ${expected}.`,
+          "Yanıtını kısa ve net ver: önce saydığın toplam nesne sayısını belirt, ardından JS sayımıyla karşılaştırma notu ekle."
+        ].filter(Boolean).join(" ");
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: promptText },
+                  {
+                    inline_data: {
+                      mime_type: "image/jpeg",
+                      data: base64Data
+                    }
+                  }
+                ]
+              }
+            ]
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || `HTTP ${response.status}`);
+        }
+
+        const text = data.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text)
+          .filter(Boolean)
+          .join("\n") || "Boş yanıt döndü.";
+
+        const jsInfo = lastJsCount !== null ? `JS Bağlantılı Bileşen Sayımı: ${lastJsCount}\n` : "";
+        geminiOutput.textContent = `${jsInfo}Gemini (${model}) Yanıtı:\n${text}`;
+      } catch (err) {
+        geminiOutput.textContent = `API Hatası: ${err.message}`;
+      } finally {
+        geminiBtn.disabled = false;
+      }
+    }
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImage = img;
+          processImage();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    thresholdSlider.addEventListener("input", () => {
+      autoOtsuCheckbox.checked = false;
+      thresholdVal.textContent = thresholdSlider.value;
+      processImage();
+    });
+
+    autoOtsuCheckbox.addEventListener("change", processImage);
+
+    minAreaSlider.addEventListener("input", () => {
+      minAreaVal.textContent = minAreaSlider.value;
+      processImage();
+    });
+
+    borderMarginSlider.addEventListener("input", () => {
+      borderMarginVal.textContent = borderMarginSlider.value;
+      processImage();
+    });
+
+    morphOpenCheckbox.addEventListener("change", processImage);
+    polaritySelect.addEventListener("change", processImage);
+    expectedCountInput.addEventListener("input", () => {
+      if (lastJsCount !== null) updateDecisionPanel(lastJsCount);
+    });
+    toleranceCountInput.addEventListener("input", () => {
+      if (lastJsCount !== null) updateDecisionPanel(lastJsCount);
+    });
+    reprocessBtn.addEventListener("click", processImage);
+    geminiBtn.addEventListener("click", askGemini);
+  </script>
+</body>
+</html>
